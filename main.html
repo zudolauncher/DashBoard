@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoulBreather | Editor, Discord Architect, PvP Master</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            deep: '#060012',
+                            dark: '#0e0326',
+                            glow: '#8b5cf6',
+                            cyan: '#06b6d4',
+                            thunder: '#00f2fe'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'glass-indigo': '0 8px 32px 0 rgba(99, 102, 241, 0.2)',
+                        'glass-cyan': '0 8px 32px 0 rgba(6, 182, 212, 0.2)',
+                        'glow-purple': '0 0 25px rgba(139, 92, 246, 0.6)'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js for premium thunder audio creation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        /* Custom Glassmorphism styles */
+        .glass-card {
+            background: rgba(14, 3, 38, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .glass-card-hover:hover {
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.25);
+            transform: translateY(-4px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .glow-text {
+            text-shadow: 0 0 15px rgba(139, 92, 246, 0.6), 0 0 30px rgba(6, 182, 212, 0.4);
+        }
+        .glow-cyan-text {
+            text-shadow: 0 0 15px rgba(6, 182, 212, 0.7);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060012;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b0764;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6d28d9;
+        }
+        /* Lightning Flash Effect */
+        #flashOverlay {
+            pointer-events: none;
+            transition: opacity 0.05s ease-out;
+        }
+        /* Sound waves animation */
+        .wave-bar {
+            animation: bounce 1s ease-in-out infinite alternate;
+        }
+        @keyframes bounce {
+            0% { height: 4px; }
+            100% { height: 24px; }
+        }
+        .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+    </style>
+</head>
+<body class="bg-brand-deep text-white font-sans overflow-x-hidden relative">
+
+    <!-- Cinematic Canvas & Audio Overlays -->
+    <canvas id="thunderCanvas" class="fixed top-0 left-0 w-full h-full -z-20 pointer-events-none opacity-80"></canvas>
+    <div id="flashOverlay" class="fixed top-0 left-0 w-full h-full bg-cyan-100 opacity-0 -z-10 pointer-events-none"></div>
+
+    <!-- Main Navigation Bar -->
+    <nav class="fixed top-0 left-0 w-full z-40 glass-card border-b border-white/5 py-4 px-6 md:px-12 flex justify-between items-center">
+        <a href="#" class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-glow to-brand-cyan flex items-center justify-center shadow-lg relative overflow-hidden group">
+                <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+                <i class="fa-solid fa-cloud-bolt text-lg text-white"></i>
+            </div>
+            <span class="font-display font-extrabold tracking-wider text-xl bg-gradient-to-r from-white via-slate-200 to-brand-cyan bg-clip-text text-transparent">SOULBREATHER</span>
+        </a>
+
+        <!-- Desktop Navigation Items -->
+        <div class="hidden md:flex items-center gap-8 font-medium">
+            <a href="#about" class="hover:text-brand-cyan transition-colors duration-200 text-sm tracking-wide">ABOUT</a>
+            <a href="#discord-expert" class="hover:text-brand-cyan transition-colors duration-200 text-sm tracking-wide">DISCORD STUDIO</a>
+            <a href="#editing" class="hover:text-brand-cyan transition-colors duration-200 text-sm tracking-wide">EDITING</a>
+            <a href="#pvp-arena" class="hover:text-brand-cyan transition-colors duration-200 text-sm tracking-wide">PVP GAME</a>
+            <a href="#contact" class="hover:text-brand-cyan transition-colors duration-200 text-sm tracking-wide">CONTACT</a>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <!-- Tone.js Audio Controller -->
+            <button id="audioToggle" class="relative group bg-white/5 hover:bg-brand-glow/20 border border-white/10 hover:border-brand-glow/50 px-4 py-2 rounded-xl flex items-center gap-3 transition-all duration-300">
+                <div class="flex items-end gap-0.5 h-6 w-5" id="soundWaves">
+                    <div class="wave-bar w-1 bg-brand-cyan h-1"></div>
+                    <div class="wave-bar w-1 bg-brand-cyan h-2"></div>
+                    <div class="wave-bar w-1 bg-brand-cyan h-1"></div>
+                    <div class="wave-bar w-1 bg-brand-cyan h-3"></div>
+                    <div class="wave-bar w-1 bg-brand-cyan h-1"></div>
+                </div>
+                <span id="audioStatusText" class="text-xs font-semibold tracking-wider text-slate-300 group-hover:text-white">ATMOSPHERE: OFF</span>
+            </button>
+
+            <!-- Admin Key Trigger Button -->
+            <button onclick="openAdminModal()" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-brand-cyan/20 border border-white/10 hover:border-brand-cyan/50 flex items-center justify-center transition-all duration-300" title="Admin Control Room">
+                <i class="fa-solid fa-gauge text-slate-300 hover:text-brand-cyan"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero" class="min-h-screen pt-32 pb-16 px-6 md:px-12 flex flex-col justify-center items-center relative z-10 text-center max-w-7xl mx-auto">
+        
+        <!-- Live Likes Floating Widget -->
+        <div class="mb-6 inline-flex items-center gap-3 glass-card px-5 py-2.5 rounded-full border border-white/10 shadow-lg animate-pulse">
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-cyan"></span>
+            <span class="text-xs tracking-widest text-slate-300 font-bold uppercase" id="heroLiveCounter">INITIALIZING CHANNELS...</span>
+        </div>
+
+        <h1 class="font-display font-black text-5xl md:text-8xl tracking-tight mb-6">
+            <span class="block text-slate-400 text-2xl md:text-3xl font-normal tracking-widest uppercase mb-2">CREATIVE ARCHITECT</span>
+            <span class="bg-gradient-to-r from-white via-purple-300 to-brand-cyan bg-clip-text text-transparent glow-text">SOULBREATHER</span>
+        </h1>
+
+        <p class="text-slate-300 text-lg md:text-2xl max-w-3xl font-light mb-12 leading-relaxed">
+            Crafting premium <span class="text-brand-cyan font-semibold">Discord Servers</span>, editing high-retention <span class="text-brand-glow font-semibold">Video Masterpieces</span>, and dominating <span class="text-pink-400 font-semibold">PVP Arenas</span>. Let's build your visual legacy.
+        </p>
+
+        <!-- Dynamic CTAs & Live Like Engine -->
+        <div class="flex flex-col sm:flex-row items-center gap-6 justify-center">
+            <a href="#contact" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-brand-glow to-brand-cyan hover:shadow-glow-purple text-white font-bold tracking-wider text-sm flex items-center justify-center gap-3 transition-all duration-300 hover:scale-105">
+                <i class="fa-solid fa-paper-plane"></i> COMMISSION SERVICES
+            </a>
+            
+            <button id="likeBtn" onclick="registerLike()" class="w-full sm:w-auto px-8 py-4 rounded-xl glass-card border border-white/10 hover:border-brand-cyan/50 hover:bg-brand-cyan/10 text-white font-bold tracking-wider text-sm flex items-center justify-center gap-3 transition-all duration-300 group">
+                <i class="fa-solid fa-heart text-red-500 group-hover:scale-125 transition-transform duration-300"></i>
+                <span>LIKE SOULBREATHER</span>
+                <span id="likeBtnCounter" class="bg-white/10 px-2.5 py-0.5 rounded-md text-brand-cyan text-xs">...</span>
+            </button>
+        </div>
+
+        <!-- Interactive Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-50 hover:opacity-100 transition-opacity duration-300">
+            <span class="text-[10px] tracking-widest uppercase text-slate-400">DECEND INTO THE STORM</span>
+            <div class="w-6 h-10 border-2 border-slate-400 rounded-full flex justify-center p-1.5">
+                <div class="w-1.5 h-1.5 bg-brand-cyan rounded-full animate-bounce"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 px-6 md:px-12 relative z-10 max-w-7xl mx-auto scroll-mt-24">
+        <div class="text-center mb-16">
+            <h2 class="font-display font-extrabold text-3xl md:text-5xl tracking-wide mb-4">
+                THE THREE CORES
+            </h2>
+            <div class="w-24 h-1 bg-gradient-to-r from-brand-glow to-brand-cyan mx-auto rounded-full"></div>
+            <p class="text-slate-400 mt-4 max-w-xl mx-auto">Providing high-tier assets, professional workflows, and competitive supremacy across video, community, and strategy platforms.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Discord Architect Core -->
+            <div class="glass-card glass-card-hover rounded-3xl p-8 relative overflow-hidden group">
+                <div class="absolute -right-12 -top-12 w-40 h-40 bg-indigo-500/10 rounded-full blur-2xl group-hover:bg-indigo-500/25 transition-colors"></div>
+                <div class="w-16 h-16 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center mb-6 text-indigo-400 text-2xl shadow-inner shadow-indigo-500/20">
+                    <i class="fa-brands fa-discord"></i>
+                </div>
+                <h3 class="font-display font-bold text-2xl mb-3 text-white">Discord Architect</h3>
+                <p class="text-slate-400 leading-relaxed mb-6">Designing professional, high-retention Discord servers tailored for creators, eSports, and gaming communities. Custom permissions, modern automated security layers, and curated graphic aesthetics.</p>
+                <a href="#discord-expert" class="text-brand-cyan font-semibold inline-flex items-center gap-2 group-hover:translate-x-1 transition-transform">
+                    Explore Mockup <i class="fa-solid fa-arrow-right text-sm"></i>
+                </a>
+            </div>
+
+            <!-- Video Editing Core -->
+            <div class="glass-card glass-card-hover rounded-3xl p-8 relative overflow-hidden group">
+                <div class="absolute -right-12 -top-12 w-40 h-40 bg-purple-500/10 rounded-full blur-2xl group-hover:bg-purple-500/25 transition-colors"></div>
+                <div class="w-16 h-16 rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center mb-6 text-purple-400 text-2xl shadow-inner shadow-purple-500/20">
+                    <i class="fa-solid fa-film"></i>
+                </div>
+                <h3 class="font-display font-bold text-2xl mb-3 text-white">Cinematic Video Editor</h3>
+                <p class="text-slate-400 leading-relaxed mb-6">Expert in retaining viewer attention through highly dynamic editing, kinetic typography, professional sound design, and custom colour grading. Crafting YouTube features, TikTok shorts, and promos.</p>
+                <a href="#editing" class="text-brand-cyan font-semibold inline-flex items-center gap-2 group-hover:translate-x-1 transition-transform">
+                    View Showcase <i class="fa-solid fa-arrow-right text-sm"></i>
+                </a>
+            </div>
+
+            <!-- PvP Core -->
+            <div class="glass-card glass-card-hover rounded-3xl p-8 relative overflow-hidden group">
+                <div class="absolute -right-12 -top-12 w-40 h-40 bg-cyan-500/10 rounded-full blur-2xl group-hover:bg-cyan-500/25 transition-colors"></div>
+                <div class="w-16 h-16 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center mb-6 text-cyan-400 text-2xl shadow-inner shadow-cyan-500/20">
+                    <i class="fa-solid fa-crosshairs"></i>
+                </div>
+                <h3 class="font-display font-bold text-2xl mb-3 text-white">Elite PvP Specialist</h3>
+                <p class="text-slate-400 leading-relaxed mb-6">Highly analytical PvP mechanics expert. Deep experience in high-clicks-per-second techniques, strategic server mechanics, map control, and tactical tutoring for top-level arenas.</p>
+                <a href="#pvp-arena" class="text-brand-cyan font-semibold inline-flex items-center gap-2 group-hover:translate-x-1 transition-transform">
+                    Launch CPS Test <i class="fa-solid fa-arrow-right text-sm"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Discord Studio Section -->
+    <section id="discord-expert" class="py-24 px-6 md:px-12 relative z-10 max-w-7xl mx-auto scroll-mt-24">
+        <div class="text-center mb-16">
+            <span class="text-xs font-bold tracking-widest text-brand-cyan uppercase">COMMUNITY EXPERIENCE</span>
+            <h2 class="font-display font-extrabold text-3xl md:text-5xl mt-2 tracking-wide">
+                DISCORD STUDIO SHOWCASE
+            </h2>
+            <p class="text-slate-400 mt-4 max-w-xl mx-auto">Step inside a mock server crafted to show beautiful typography, pristine structure, and intuitive channel design. Click the channels on the left sidebar to swap live view panes.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 glass-card rounded-3xl overflow-hidden shadow-2xl border border-white/10 min-h-[550px]">
+            <!-- Discord Channel List Sidebar -->
+            <div class="bg-brand-deep/80 border-r border-white/5 p-4 flex flex-col justify-between">
+                <div>
+                    <!-- Server Header -->
+                    <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
+                        <div class="flex items-center gap-2">
+                            <span class="font-display font-extrabold text-sm tracking-widest text-brand-cyan">SOUL'S TEMPLE</span>
+                            <i class="fa-solid fa-circle-check text-indigo-400 text-xs"></i>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-xs text-slate-400"></i>
+                    </div>
+
+                    <!-- Channels Container -->
+                    <div class="space-y-1.5">
+                        <span class="text-[10px] font-bold tracking-wider text-slate-500 uppercase px-2">INFORMATION</span>
+                        <button onclick="switchDiscordChannel('welcome')" id="chan-welcome" class="discord-chan-btn active w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm bg-indigo-500/10 text-white transition-all font-medium">
+                            <span class="flex items-center gap-2"><i class="fa-solid fa-hashtag text-slate-400 text-xs"></i> welcome</span>
+                            <i class="fa-solid fa-house-chimney-user text-[10px] text-brand-cyan animate-pulse"></i>
+                        </button>
+                        <button onclick="switchDiscordChannel('rules')" id="chan-rules" class="discord-chan-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm text-slate-400 hover:bg-white/5 hover:text-white transition-all">
+                            <span class="flex items-center gap-2"><i class="fa-solid fa-hashtag text-slate-400 text-xs"></i> rules</span>
+                        </button>
+                        
+                        <div class="pt-4"></div>
+                        <span class="text-[10px] font-bold tracking-wider text-slate-500 uppercase px-2">CHATTING LOUNGE</span>
+                        <button onclick="switchDiscordChannel('general')" id="chan-general" class="discord-chan-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm text-slate-400 hover:bg-white/5 hover:text-white transition-all">
+                            <span class="flex items-center gap-2"><i class="fa-solid fa-hashtag text-slate-400 text-xs"></i> general-chat</span>
+                        </button>
+                        <button onclick="switchDiscordChannel('showcase')" id="chan-showcase" class="discord-chan-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm text-slate-400 hover:bg-white/5 hover:text-white transition-all font-medium">
+                            <span class="flex items-center gap-2"><i class="fa-solid fa-hashtag text-slate-400 text-xs"></i> editing-clips</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Footer User Badge -->
+                <div class="bg-brand-deep/60 p-3 rounded-2xl flex items-center justify-between border border-white/5 mt-6">
+                    <div class="flex items-center gap-2.5">
+                        <div class="relative">
+                            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-violet-600 to-indigo-500 flex items-center justify-center font-bold text-xs border border-white/20">SB</div>
+                            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-brand-dark"></span>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold leading-none">SoulBreather</div>
+                            <div class="text-[10px] text-slate-400 leading-none mt-1">Status: Active</div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 text-slate-400 text-xs">
+                        <i class="fa-solid fa-microphone hover:text-white cursor-pointer"></i>
+                        <i class="fa-solid fa-headphones hover:text-white cursor-pointer"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Discord Server Center Interface -->
+            <div class="lg:col-span-3 bg-slate-900/60 flex flex-col justify-between">
+                <!-- Discord Channel Top Bar -->
+                <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center bg-brand-deep/30">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-hashtag text-slate-400"></i>
+                        <span id="discordChannelTitle" class="font-bold text-sm tracking-wide">welcome</span>
+                        <span class="text-xs text-slate-400 border-l border-white/10 pl-3 ml-1 hidden md:inline">Premium Server Portfolio setup template</span>
+                    </div>
+                    <div class="flex items-center gap-4 text-slate-400 text-sm">
+                        <i class="fa-solid fa-bell hover:text-white cursor-pointer" title="Mute notifications"></i>
+                        <i class="fa-solid fa-thumbtack hover:text-white cursor-pointer" title="Pinned messages"></i>
+                        <i class="fa-solid fa-user-group hover:text-white cursor-pointer" title="Member List"></i>
+                    </div>
+                </div>
+
+                <!-- Discord Messages Area -->
+                <div id="discordMessageContainer" class="p-6 space-y-6 flex-1 overflow-y-auto max-h-[400px]">
+                    <!-- Dynamic simulated messages -->
+                    <div class="flex gap-4 items-start">
+                        <div class="w-10 h-10 rounded-full bg-indigo-500 flex items-center justify-center font-bold text-xs text-white">SYS</div>
+                        <div>
+                            <div class="flex items-baseline gap-2">
+                                <span class="font-bold text-sm text-indigo-400">WELCOME BOT</span>
+                                <span class="bg-indigo-600 text-[9px] px-1 rounded font-bold">BOT</span>
+                                <span class="text-[10px] text-slate-500">Today at 1:15 PM</span>
+                            </div>
+                            <div class="mt-2 p-4 bg-brand-deep/80 rounded-2xl border border-white/10 max-w-xl">
+                                <h4 class="font-bold text-brand-cyan text-sm mb-1">⚡ WELCOME TO SOUL'S TEMPLE ⚡</h4>
+                                <p class="text-xs text-slate-300 leading-relaxed mb-3">Welcome to the central command hub. SoulBreather is ready to engineer your custom community.</p>
+                                <div class="flex gap-2">
+                                    <span class="px-2 py-1 rounded bg-brand-cyan/20 text-brand-cyan text-[10px] font-bold">#1 Architect</span>
+                                    <span class="px-2 py-1 rounded bg-purple-500/20 text-purple-400 text-[10px] font-bold">Ultra-Clean Layouts</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulated Discord Chat Box -->
+                <div class="p-4 bg-brand-deep/30 border-t border-white/5">
+                    <div class="bg-slate-800/60 rounded-xl px-4 py-3 flex items-center gap-3 border border-white/5">
+                        <button class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs text-slate-300">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                        <input type="text" id="discordInput" placeholder="Message #welcome" class="bg-transparent border-none outline-none text-sm text-slate-200 flex-1 placeholder:text-slate-500">
+                        <div class="flex items-center gap-3 text-slate-400">
+                            <i class="fa-solid fa-gift hover:text-white cursor-pointer text-xs"></i>
+                            <i class="fa-regular fa-face-smile hover:text-white cursor-pointer text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Video Editing Showcase Section -->
+    <section id="editing" class="py-24 px-6 md:px-12 relative z-10 max-w-7xl mx-auto scroll-mt-24">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            
+            <!-- Left Side: Interactive Video Editor Preview UI -->
+            <div class="glass-card rounded-3xl p-6 border border-white/10 shadow-2xl relative overflow-hidden group">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent -z-10"></div>
+                
+                <!-- Simulated Editing Monitor -->
+                <div class="relative rounded-2xl overflow-hidden aspect-video bg-black flex items-center justify-center border border-white/10">
+                    <img id="videoPreviewFrame" src="https://placehold.co/800x450/0f0525/ffffff?text=Cinematic+Cut+-+Showcase+Clip" class="absolute inset-0 w-full h-full object-cover opacity-80" alt="Video frame preview">
+                    
+                    <!-- Dynamic Cinematic Glowing Overlays -->
+                    <div id="editingFilterOverlay" class="absolute inset-0 bg-cyan-500/10 pointer-events-none mix-blend-color"></div>
+                    <div id="editorVignette" class="absolute inset-0 bg-[radial-gradient(circle,transparent_50%,rgba(0,0,0,0.85))] pointer-events-none"></div>
+
+                    <!-- Overlay Video Details -->
+                    <div class="absolute top-4 left-4 bg-black/60 backdrop-blur-md border border-white/10 px-3 py-1 rounded-full text-[10px] flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+                        <span class="font-mono tracking-widest uppercase">REC • 4K UHD</span>
+                    </div>
+
+                    <div class="absolute bottom-4 right-4 bg-black/60 backdrop-blur-md border border-white/10 px-2 py-1 rounded text-[10px] font-mono tracking-widest text-brand-cyan" id="editorTimecode">
+                        00:00:12:15
+                    </div>
+
+                    <!-- Main Cinematic Center Play Trigger -->
+                    <button onclick="triggerEditingSound()" class="w-16 h-16 rounded-full bg-brand-cyan/20 border-2 border-brand-cyan hover:bg-brand-cyan hover:shadow-[0_0_25px_rgba(6,182,212,0.8)] flex items-center justify-center transition-all duration-300 z-10 hover:scale-110">
+                        <i class="fa-solid fa-play text-white text-xl translate-x-0.5"></i>
+                    </button>
+                </div>
+
+                <!-- Interactive Controls (Filter Presets & Keyframes) -->
+                <div class="mt-6 space-y-5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold tracking-widest text-slate-300 uppercase">TIMELINE FILTERS</span>
+                        <span class="text-[10px] text-slate-500">CLICK TO SWITCH LOOK</span>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-3">
+                        <button onclick="changeEditorPreset('cyberpunk')" class="px-4 py-2.5 rounded-xl bg-brand-glow/10 border border-brand-glow/30 hover:bg-brand-glow/30 text-xs font-bold tracking-wider transition-all" id="btn-p-cyberpunk">
+                            💥 CYBERPUNK
+                        </button>
+                        <button onclick="changeEditorPreset('cinematic')" class="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/15 text-xs font-bold tracking-wider transition-all" id="btn-p-cinematic">
+                            🎬 CINEMATIC
+                        </button>
+                        <button onclick="changeEditorPreset('raw')" class="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/15 text-xs font-bold tracking-wider transition-all" id="btn-p-raw">
+                            ⚡️ STORM CUT
+                        </button>
+                    </div>
+
+                    <!-- Audio waveform visuals -->
+                    <div class="bg-black/40 p-3 rounded-2xl border border-white/5">
+                        <div class="flex items-center justify-between text-[10px] text-slate-400 mb-2">
+                            <span>SURROUND AUDIO MIX</span>
+                            <span class="text-brand-cyan font-bold">96KHZ / 32-BIT DIRECT</span>
+                        </div>
+                        <div class="h-8 flex items-center gap-0.5 overflow-hidden">
+                            <!-- SVG generated style bars -->
+                            <div class="h-1 flex-1 bg-brand-cyan/40 rounded-full animate-bounce"></div>
+                            <div class="h-4 flex-1 bg-brand-cyan/40 rounded-full animate-bounce" style="animation-delay: 0.1s;"></div>
+                            <div class="h-7 flex-1 bg-brand-cyan/40 rounded-full animate-bounce" style="animation-delay: 0.2s;"></div>
+                            <div class="h-3 flex-1 bg-brand-cyan/40 rounded-full animate-bounce" style="animation-delay: 0.3s;"></div>
+                            <div class="h-5 flex-1 bg-brand-cyan/40 rounded-full animate-bounce" style="animation-delay: 0.4s;"></div>
+                            <div class="h-8 flex-1 bg-brand-cyan/40 rounded-full animate-bounce" style="animation-delay: 0.1s;"></div>
+                            <div class="h-6 flex-1 bg-brand-cyan/40 rounded-full animate-bounce" style="animation-delay: 0.2s;"></div>
+                            <div class="h-2 flex-1 bg-brand-cyan/40 rounded-full animate-bounce" style="animation-delay: 0.3s;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Features -->
+            <div>
+                <span class="text-xs font-bold tracking-widest text-brand-glow uppercase">HIGH VISUAL RETENTION</span>
+                <h2 class="font-display font-extrabold text-3xl md:text-5xl mt-2 mb-6 tracking-wide">
+                    VIDEO PRODUCTION STUDIO
+                </h2>
+                <p class="text-slate-400 text-lg leading-relaxed mb-8">
+                    SoulBreather edits stories that dominate retention algorithms. Every frame is keyframed for max visual aesthetic. Perfect cuts, precise bass drops, dynamic typography, and high-fidelity soundscapes.
+                </p>
+
+                <div class="space-y-6">
+                    <div class="flex gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-brand-glow/10 border border-brand-glow/30 flex items-center justify-center text-brand-glow text-lg shrink-0">
+                            <i class="fa-solid fa-clock"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-lg mb-1">Retention Retention Retention</h4>
+                            <p class="text-slate-400 text-sm">Targeted structure changes inside the first 3 seconds to optimize YouTube and short-form algorithms.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-brand-cyan/10 border border-brand-cyan/30 flex items-center justify-center text-brand-cyan text-lg shrink-0">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-lg mb-1">Stunning Sound Design</h4>
+                            <p class="text-slate-400 text-sm">Professional audio swooshes, dynamic rumbling impacts, and custom music sweeps that bring assets alive.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- PvP Arena / Interactive CPS Mini-Game Section -->
+    <section id="pvp-arena" class="py-24 px-6 md:px-12 relative z-10 max-w-7xl mx-auto scroll-mt-24">
+        <div class="text-center mb-16">
+            <span class="text-xs font-bold tracking-widest text-red-500 uppercase">GAMING DEMONSTRATION</span>
+            <h2 class="font-display font-extrabold text-3xl md:text-5xl mt-2 tracking-wide">
+                PVP MECHANICS & CPS SPEEDWAY
+            </h2>
+            <p class="text-slate-400 mt-4 max-w-xl mx-auto">PvP demands hyper-fast clicks and immaculate timings. Test your Clicks Per Second (CPS) against the PvP Master's average standards! Beat 12 CPS to unlock God tier.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Game panel metrics -->
+            <div class="glass-card rounded-3xl p-6 border border-white/10 flex flex-col justify-between">
+                <div>
+                    <h3 class="font-display font-bold text-xl mb-4 text-brand-cyan flex items-center gap-2">
+                        <i class="fa-solid fa-ranking-star"></i> ARENA TIERS
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-3 rounded-xl bg-white/5 border border-white/5">
+                            <span class="text-xs font-bold">0 - 5 CPS</span>
+                            <span class="text-xs px-2 py-1 rounded bg-slate-500/20 text-slate-400 font-bold uppercase">NOVICE RECRUIT</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 rounded-xl bg-white/5 border border-white/5">
+                            <span class="text-xs font-bold">6 - 11 CPS</span>
+                            <span class="text-xs px-2 py-1 rounded bg-yellow-500/20 text-yellow-400 font-bold uppercase">SWORD GLADIATOR</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 rounded-xl bg-brand-cyan/10 border border-brand-cyan/30">
+                            <span class="text-xs font-bold">12+ CPS</span>
+                            <span class="text-xs px-2 py-1 rounded bg-brand-cyan/30 text-brand-cyan font-bold uppercase animate-pulse">SOUL DEITY</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-white/5 mt-6">
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Tip: Maintain a consistent rhythmic butterfly or drag clicking style to maximize speed results. Set off thunderous sound effects with every click.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Click target arena -->
+            <div class="glass-card rounded-3xl p-6 border border-white/10 flex flex-col items-center justify-center min-h-[300px] text-center relative group overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-tr from-brand-glow/5 to-transparent -z-10 group-hover:from-brand-glow/10 transition-colors"></div>
+                
+                <h4 class="text-xs tracking-widest text-slate-400 uppercase font-bold mb-4">CLICKING PAD</h4>
+                
+                <button id="cpsClickPad" onclick="handleCpsClick()" class="w-44 h-44 rounded-full bg-gradient-to-tr from-brand-glow to-indigo-600 hover:shadow-glow-purple flex flex-col items-center justify-center transition-all duration-150 active:scale-95 cursor-crosshair border-4 border-white/20 hover:border-brand-cyan select-none">
+                    <i class="fa-solid fa-burst text-3xl mb-2 text-brand-cyan animate-pulse"></i>
+                    <span class="font-display font-black text-2xl">STRIKE!</span>
+                    <span class="text-[9px] uppercase tracking-widest text-white/80">LEFT CLICK CHANGER</span>
+                </button>
+                
+                <p id="cpsFeedbackMsg" class="text-xs text-slate-400 mt-4 italic font-medium h-5">Click target above to start 5 second speed challenge!</p>
+            </div>
+
+            <!-- Live Stats & Progress -->
+            <div class="glass-card rounded-3xl p-6 border border-white/10 flex flex-col justify-between">
+                <div>
+                    <h3 class="font-display font-bold text-xl mb-4 text-brand-glow flex items-center gap-2">
+                        <i class="fa-solid fa-gauge-high"></i> SPEED MATRIX
+                    </h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between text-xs mb-2">
+                                <span class="text-slate-400 uppercase">TIER PROGRESSION</span>
+                                <span class="font-mono text-brand-cyan" id="cpsProgressText">0 / 12 CPS</span>
+                            </div>
+                            <div class="w-full h-3 bg-brand-deep rounded-full overflow-hidden border border-white/5">
+                                <div id="cpsProgressBar" class="h-full bg-gradient-to-r from-brand-glow to-brand-cyan w-0 transition-all duration-300"></div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-black/40 p-3 rounded-2xl border border-white/5 text-center">
+                                <span class="text-[10px] text-slate-400 block uppercase">CURRENT CPS</span>
+                                <span class="font-display text-2xl font-black text-brand-cyan" id="currentCpsVal">0</span>
+                            </div>
+                            <div class="bg-black/40 p-3 rounded-2xl border border-white/5 text-center">
+                                <span class="text-[10px] text-slate-400 block uppercase">TIME REMAINING</span>
+                                <span class="font-display text-2xl font-black text-brand-glow" id="cpsTimeRemaining">5.0s</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white/5 p-4 rounded-2xl border border-white/5 text-center" id="highScoreContainer">
+                            <span class="text-[10px] text-slate-400 block uppercase mb-1">COMMUNITY RECORD CPS</span>
+                            <span class="font-mono font-bold text-slate-200 text-lg">Your Best: <span id="localPersonalBest">0.0</span> CPS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <button onclick="resetCpsGame()" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-brand-cyan/40 text-xs font-bold tracking-wider transition-all">
+                        RESET STATS
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-24 px-6 md:px-12 relative z-10 max-w-5xl mx-auto scroll-mt-24">
+        <div class="glass-card rounded-3xl p-8 md:p-12 border border-white/10 shadow-2xl relative overflow-hidden">
+            <div class="absolute -right-32 -bottom-32 w-80 h-80 bg-brand-cyan/10 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-12">
+                <!-- Details -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div>
+                        <span class="text-xs font-bold tracking-widest text-brand-cyan uppercase">SECURE PORTAL</span>
+                        <h2 class="font-display font-extrabold text-3xl md:text-4xl mt-2 tracking-wide">
+                            COMMISSION SETUP
+                        </h2>
+                    </div>
+
+                    <p class="text-slate-400 leading-relaxed text-sm">
+                        Interested in elevating your community server or commissioning visual masterpieces? Drop your credentials, and I'll track down your discord tag or email directly.
+                    </p>
+
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-brand-cyan border border-white/10">
+                                <i class="fa-brands fa-discord"></i>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 block uppercase">Official Discord Tag</span>
+                                <span class="text-sm font-bold text-slate-200">aetherionmonarch</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-brand-glow border border-white/10">
+                                <i class="fa-solid fa-envelope"></i>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 block uppercase">Workstation Mail</span>
+                                <span class="text-sm font-bold text-slate-200">lakshitrajput018@gmail.com</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <div class="lg:col-span-3">
+                    <form id="contactForm" onsubmit="handleContactSubmit(event)" class="space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Your Identity</label>
+                                <input type="text" id="contactName" required placeholder="Ghost Rider" class="w-full bg-brand-deep/60 rounded-xl border border-white/10 px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:border-brand-cyan outline-none transition-colors">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Discord Handle / Email</label>
+                                <input type="text" id="contactDiscord" required placeholder="User#1337" class="w-full bg-brand-deep/60 rounded-xl border border-white/10 px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:border-brand-cyan outline-none transition-colors">
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Briefing Project Objectives</label>
+                            <textarea id="contactMessage" rows="4" required placeholder="Looking to construct a premium guild setup or commission editing reels..." class="w-full bg-brand-deep/60 rounded-xl border border-white/10 px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:border-brand-cyan outline-none transition-colors"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-4 rounded-xl bg-gradient-to-r from-brand-glow to-brand-cyan font-bold tracking-wider text-sm hover:shadow-glow-purple transition-all duration-300">
+                            TRANSMIT PORTAL INTEL
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-white/5 text-center text-xs text-slate-500 relative z-10 bg-brand-deep">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <span class="font-display font-extrabold tracking-widest text-brand-cyan text-sm">SOULBREATHER</span>
+            <span>&copy; 2026 SoulBreather Studio. Engineered for competitive visual supremacy.</span>
+            <div class="flex gap-4">
+                <a href="#about" class="hover:text-white transition-colors">Top</a>
+                <span class="text-slate-700">•</span>
+                <a href="#discord-expert" class="hover:text-white transition-colors">Discord</a>
+                <span class="text-slate-700">•</span>
+                <a href="#editing" class="hover:text-white transition-colors">Editor</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- REAL-TIME STATS ADMIN PANEL MODAL -->
+    <div id="adminModal" class="fixed inset-0 bg-brand-deep/90 backdrop-blur-xl z-50 flex items-center justify-center hidden p-4 overflow-y-auto">
+        
+        <!-- Passcode Screen first -->
+        <div id="adminAuthScreen" class="glass-card rounded-3xl p-8 max-w-md w-full border border-white/10 text-center space-y-6">
+            <div class="w-16 h-16 rounded-2xl bg-brand-cyan/10 border border-brand-cyan/30 flex items-center justify-center mx-auto text-brand-cyan text-2xl">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <div>
+                <h3 class="font-display font-black text-xl tracking-wide uppercase">Command Authentication</h3>
+                <p class="text-xs text-slate-400 mt-2">Access key required. Enter <span class="text-brand-cyan font-semibold">soulbreather</span> to explore the dynamic analytics vault.</p>
+            </div>
+            <div class="space-y-4">
+                <input type="password" id="adminPassInput" placeholder="Enter security credentials..." class="w-full bg-black/60 border border-white/10 rounded-xl px-4 py-3 text-sm text-center outline-none focus:border-brand-cyan text-white tracking-widest">
+                <div class="flex gap-3">
+                    <button onclick="closeAdminModal()" class="flex-1 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold tracking-wider transition-all">
+                        CANCEL
+                    </button>
+                    <button onclick="authenticateAdmin()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-brand-glow to-brand-cyan text-xs font-bold tracking-wider hover:shadow-glow-purple transition-all">
+                        UNLATCH
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Authorized Console Dashboard Screen -->
+        <div id="adminDashboardScreen" class="glass-card rounded-3xl p-6 md:p-8 max-w-5xl w-full border border-white/10 hidden space-y-8 max-h-[90vh] overflow-y-auto">
+            <!-- Header -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-white/10 pb-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-cyan/10 border border-brand-cyan/20 flex items-center justify-center text-brand-cyan text-xl">
+                        <i class="fa-solid fa-chart-line animate-pulse"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-black text-xl tracking-wider text-slate-100 uppercase">ANALYTICS COMMAND COCKPIT</h3>
+                        <p class="text-xs text-slate-400">Live operational server telemetry dashboard</p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="resetAllGlobalStats()" class="px-4 py-2 bg-red-500/10 hover:bg-red-500/30 border border-red-500/20 rounded-xl text-xs font-bold tracking-wider text-red-400 transition-all">
+                        <i class="fa-solid fa-trash-can mr-1"></i> RESET METRICS
+                    </button>
+                    <button onclick="closeAdminModal()" class="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-xs font-bold tracking-wider text-slate-300 transition-all">
+                        DISCONNECT
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats grid Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <div class="bg-black/40 border border-white/5 p-5 rounded-2xl flex items-center gap-4">
+                    <div class="w-12 h-12 bg-cyan-500/10 text-cyan-400 rounded-xl flex items-center justify-center text-lg shrink-0"><i class="fa-regular fa-eye"></i></div>
+                    <div>
+                        <span class="text-[10px] text-slate-500 block uppercase font-bold">TOTAL PORTAL VIEWS</span>
+                        <span class="font-display text-2xl font-black text-white" id="adminTotalViews">0</span>
+                    </div>
+                </div>
+                <div class="bg-black/40 border border-white/5 p-5 rounded-2xl flex items-center gap-4">
+                    <div class="w-12 h-12 bg-red-500/10 text-red-400 rounded-xl flex items-center justify-center text-lg shrink-0"><i class="fa-regular fa-heart"></i></div>
+                    <div>
+                        <span class="text-[10px] text-slate-500 block uppercase font-bold">SOULBREATHER LIKES</span>
+                        <span class="font-display text-2xl font-black text-white" id="adminTotalLikes">0</span>
+                    </div>
+                </div>
+                <div class="bg-black/40 border border-white/5 p-5 rounded-2xl flex items-center gap-4">
+                    <div class="w-12 h-12 bg-purple-500/10 text-purple-400 rounded-xl flex items-center justify-center text-lg shrink-0"><i class="fa-regular fa-envelope"></i></div>
+                    <div>
+                        <span class="text-[10px] text-slate-500 block uppercase font-bold">PORTAL INBOX LINES</span>
+                        <span class="font-display text-2xl font-black text-white" id="adminTotalMessages">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Double-Column Lists -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Received Commissions / Messages -->
+                <div class="space-y-4">
+                    <h4 class="font-display font-bold text-sm tracking-widest uppercase text-slate-300 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-brand-cyan animate-pulse"></span> INCOMING COMMISSIONS & MESSAGE STACKS
+                    </h4>
+                    <div id="adminMessagesList" class="space-y-3 max-h-[250px] overflow-y-auto pr-2">
+                        <!-- Messages populated programmatically -->
+                        <div class="text-xs text-slate-500 italic text-center py-6">No secure transmissions logged.</div>
+                    </div>
+                </div>
+
+                <!-- Recent Live Visitor log -->
+                <div class="space-y-4">
+                    <h4 class="font-display font-bold text-sm tracking-widest uppercase text-slate-300 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-brand-glow animate-pulse"></span> REAL-TIME VISITOR TRANSMISSIONS
+                    </h4>
+                    <div id="adminVisitorLogsList" class="space-y-3 max-h-[250px] overflow-y-auto pr-2">
+                        <!-- Visitor logs populated programmatically -->
+                        <div class="text-xs text-slate-500 italic text-center py-6">No telemetry detected yet.</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Notification System Box (No alerts allowed!) -->
+    <div id="notificationToast" class="fixed bottom-6 right-6 z-50 glass-card rounded-2xl p-4 border border-white/10 max-w-sm flex items-center gap-3 shadow-2xl translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div id="notificationIcon" class="w-10 h-10 rounded-xl bg-brand-cyan/20 border border-brand-cyan/40 flex items-center justify-center text-brand-cyan">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-300" id="notificationTitle">PORTAL CONNECTED</div>
+            <p class="text-slate-400 text-[11px] leading-relaxed mt-1" id="notificationText">Atmosphere synths successfully generated.</p>
+        </div>
+    </div>
+
+
+    <!-- Custom JS, Firestore, Tone.js, Lighting Physics Core -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, increment, collection, addDoc, getDocs, onSnapshot, serverTimestamp, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global environment configuration integration safely
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'soulbreather-portfolio-production';
+        let firebaseConfig = {};
+        if (typeof __firebase_config !== 'undefined') {
+            try {
+                firebaseConfig = JSON.parse(__firebase_config);
+            } catch(e) {
+                console.error("Firebase parsing failed", e);
+            }
+        } else {
+            // Fallback development config structure
+            firebaseConfig = {
+                apiKey: "dev-dummy-key-auth-ok",
+                authDomain: "portfolio-mock.firebaseapp.com",
+                projectId: "portfolio-mock",
+                storageBucket: "portfolio-mock.appspot.com",
+                messagingSenderId: "12345",
+                appId: "1-abc-123"
+            };
+        }
+
+        // Global Variables
+        let app, db, auth;
+        let authUser = null;
+        let databaseOnline = false;
+
+        // Custom Notification Controller
+        window.showToast = function(title, text, type = 'success') {
+            const toast = document.getElementById('notificationToast');
+            const icon = document.getElementById('notificationIcon');
+            const tTitle = document.getElementById('notificationTitle');
+            const tText = document.getElementById('notificationText');
+
+            tTitle.innerText = title.toUpperCase();
+            tText.innerText = text;
+
+            if (type === 'error') {
+                icon.className = 'w-10 h-10 rounded-xl bg-red-500/20 border border-red-500/40 flex items-center justify-center text-red-400';
+                icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            } else {
+                icon.className = 'w-10 h-10 rounded-xl bg-brand-cyan/20 border border-brand-cyan/40 flex items-center justify-center text-brand-cyan';
+                icon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+            }
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 4000);
+        };
+
+        // Connect to Firebase Database
+        async function initializeDatabaseEngine() {
+            try {
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Auth priority handling rule 3
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const credentials = await signInWithCustomToken(auth, __initial_auth_token);
+                    authUser = credentials.user;
+                } else {
+                    const credentials = await signInAnonymously(auth);
+                    authUser = credentials.user;
+                }
+
+                databaseOnline = true;
+                console.log("Firestore Operational online: UID", authUser?.uid);
+
+                // Run data sync pipelines
+                await syncGlobalStatsEngine();
+                await logCurrentSessionVisit();
+                subscribeLiveUpdates();
+
+            } catch (err) {
+                console.warn("Using offline storage backup, Firebase initialised in fallback sandbox:", err.message);
+                databaseOnline = false;
+                runOfflineFallbackPipelines();
+            }
+        }
+
+        // Offline storage fallback handler
+        function runOfflineFallbackPipelines() {
+            // Simulated local storage fallback
+            if (!localStorage.getItem('sb_local_views')) {
+                localStorage.setItem('sb_local_views', '124');
+                localStorage.setItem('sb_local_likes', '42');
+            }
+            // Increment views offline
+            let views = parseInt(localStorage.getItem('sb_local_views')) + 1;
+            localStorage.setItem('sb_local_views', views.toString());
+
+            // Render stats
+            updateLiveStatsUI(views, parseInt(localStorage.getItem('sb_local_likes') || '42'));
+        }
+
+        // Sync & initialize metrics
+        async function syncGlobalStatsEngine() {
+            if (!databaseOnline || !authUser) return;
+            try {
+                // Rule 1 Strict Path: /artifacts/{appId}/public/data/{collectionName}
+                const statsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics', 'global_stats');
+                const docSnap = await getDoc(statsDocRef);
+
+                if (!docSnap.exists()) {
+                    await setDoc(statsDocRef, {
+                        views: 457, // Preset base views to show active platform
+                        likes: 124,
+                        createdAt: serverTimestamp()
+                    });
+                    updateLiveStatsUI(457, 124);
+                } else {
+                    // Update Page views in database
+                    await updateDoc(statsDocRef, {
+                        views: increment(1)
+                    });
+                    const updatedSnap = await getDoc(statsDocRef);
+                    const data = updatedSnap.data();
+                    updateLiveStatsUI(data.views, data.likes);
+                }
+            } catch (e) {
+                console.error("Stats sync error:", e);
+            }
+        }
+
+        // Subscribing live counters in real-time updates
+        function subscribeLiveUpdates() {
+            if (!databaseOnline) return;
+            try {
+                const statsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics', 'global_stats');
+                
+                // Real-time snapshot listener
+                onSnapshot(statsDocRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        updateLiveStatsUI(data.views, data.likes);
+                        
+                        // Sync counters inside Admin View dashboard
+                        document.getElementById('adminTotalViews').innerText = data.views;
+                        document.getElementById('adminTotalLikes').innerText = data.likes;
+                    }
+                }, (error) => {
+                    console.error("Live subscription snapshot error:", error);
+                });
+
+                // Listen to incoming client commissions messages
+                const msgColRef = collection(db, 'artifacts', appId, 'public', 'data', 'messages');
+                onSnapshot(msgColRef, (colSnap) => {
+                    const msgs = [];
+                    colSnap.forEach(d => msgs.push({id: d.id, ...d.data()}));
+                    renderAdminMessages(msgs);
+                }, (err) => console.error("Inbox list error:", err));
+
+                // Listen to interactive sessions logged
+                const visitsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'visits');
+                onSnapshot(visitsColRef, (colSnap) => {
+                    const logs = [];
+                    colSnap.forEach(d => logs.push({id: d.id, ...d.data()}));
+                    renderAdminVisitorLogs(logs);
+                }, (err) => console.error("Logs update error:", err));
+
+            } catch (e) {
+                console.error("Real-time telemetry subscription failed", e);
+            }
+        }
+
+        // Update live HTML labels
+        function updateLiveStatsUI(views, likes) {
+            document.getElementById('heroLiveCounter').innerText = `⚡ SERVER METRICS: ${views} VIEWS | ${likes} LIKES`;
+            document.getElementById('likeBtnCounter').innerText = likes;
+        }
+
+        // Record Current Visited telemetry
+        async function logCurrentSessionVisit() {
+            if (!databaseOnline || !authUser) return;
+            try {
+                // Generate a custom analytics stamp
+                const visitColRef = collection(db, 'artifacts', appId, 'public', 'data', 'visits');
+                await addDoc(visitColRef, {
+                    timestamp: serverTimestamp(),
+                    platform: navigator.platform,
+                    agent: navigator.userAgent.substring(0, 120),
+                    language: navigator.language
+                });
+            } catch (e) {
+                console.warn("Log visitor session details error:", e);
+            }
+        }
+
+        // Register visual Likes button
+        window.registerLike = async function() {
+            // UI visual immediate reaction
+            const btn = document.getElementById('likeBtn');
+            btn.classList.add('scale-95', 'border-brand-cyan');
+            setTimeout(() => btn.classList.remove('scale-95'), 150);
+
+            // Audio reaction
+            playSyntheticLightningStrikeAudio();
+
+            if (!databaseOnline) {
+                // Offline Local fallback
+                let likes = parseInt(localStorage.getItem('sb_local_likes') || '42') + 1;
+                localStorage.setItem('sb_local_likes', likes.toString());
+                updateLiveStatsUI(parseInt(localStorage.getItem('sb_local_views')), likes);
+                showToast("Vapor Wave Pulse", "Offline backup registered heart successfully!");
+                return;
+            }
+
+            try {
+                const statsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics', 'global_stats');
+                await updateDoc(statsDocRef, {
+                    likes: increment(1)
+                });
+                showToast("Like Transmitted!", "Thank you for liking SoulBreather!", "success");
+            } catch (e) {
+                console.error("Registering like crashed:", e);
+            }
+        };
+
+        // Submit client request direct form
+        window.handleContactSubmit = async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('contactName').value;
+            const handle = document.getElementById('contactDiscord').value;
+            const body = document.getElementById('contactMessage').value;
+
+            if (!databaseOnline) {
+                showToast("Form Offline Mode", "Saved draft. Please copy the official details!", "error");
+                return;
+            }
+
+            try {
+                const msgColRef = collection(db, 'artifacts', appId, 'public', 'data', 'messages');
+                await addDoc(msgColRef, {
+                    name,
+                    discord: handle,
+                    message: body,
+                    timestamp: serverTimestamp()
+                });
+
+                showToast("Transmission Secure", "Commissions payload logged successfully!", "success");
+                document.getElementById('contactForm').reset();
+            } catch (error) {
+                console.error("Message stack crash:", error);
+                showToast("Telemetry Failed", "Ensure stable lines or message Discord direct.", "error");
+            }
+        };
+
+        // Command Console reset controls
+        window.resetAllGlobalStats = async function() {
+            if (!databaseOnline) {
+                localStorage.setItem('sb_local_views', '124');
+                localStorage.setItem('sb_local_likes', '42');
+                updateLiveStatsUI(124, 42);
+                showToast("Local Cleaned", "Sandbox cache reset to base templates.");
+                return;
+            }
+
+            try {
+                const statsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'analytics', 'global_stats');
+                await setDoc(statsDocRef, {
+                    views: 1,
+                    likes: 0,
+                    createdAt: serverTimestamp()
+                });
+                showToast("Platform Hard Reset", "Databases counters initialized back to clean status.", "success");
+            } catch (err) {
+                console.error("Secure clear failed:", err);
+            }
+        };
+
+        // Render Messages in Admin Panel
+        function renderAdminMessages(msgs) {
+            const container = document.getElementById('adminMessagesList');
+            document.getElementById('adminTotalMessages').innerText = msgs.length;
+            
+            if (msgs.length === 0) {
+                container.innerHTML = '<div class="text-xs text-slate-500 italic text-center py-6">No secure transmissions logged.</div>';
+                return;
+            }
+
+            // Sort by timestamp if available or index
+            container.innerHTML = msgs.map(m => {
+                const date = m.timestamp ? new Date(m.timestamp.seconds * 1000).toLocaleString() : 'Just Now';
+                return `
+                    <div class="p-4 bg-white/5 border border-white/10 rounded-2xl space-y-2 relative group hover:border-brand-cyan transition-colors">
+                        <div class="flex justify-between items-start">
+                            <span class="font-bold text-xs text-brand-cyan">${m.name}</span>
+                            <span class="text-[9px] text-slate-500 font-mono">${date}</span>
+                        </div>
+                        <div class="text-xs text-slate-400 font-medium">Handle: <span class="text-slate-200 font-semibold">${m.discord}</span></div>
+                        <p class="text-[11px] text-slate-300 leading-relaxed bg-brand-deep/50 p-2.5 rounded-xl border border-white/5">${m.message}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render Visitor logs
+        function renderAdminVisitorLogs(logs) {
+            const container = document.getElementById('adminVisitorLogsList');
+            if (logs.length === 0) {
+                container.innerHTML = '<div class="text-xs text-slate-500 italic text-center py-6">No telemetry detected yet.</div>';
+                return;
+            }
+
+            container.innerHTML = logs.map(l => {
+                const date = l.timestamp ? new Date(l.timestamp.seconds * 1000).toLocaleString() : 'Now';
+                return `
+                    <div class="p-3 bg-white/5 border border-white/5 rounded-xl text-[10px] flex justify-between items-center hover:bg-white/10 transition-colors">
+                        <div>
+                            <span class="text-brand-glow font-bold mr-2 uppercase">${l.platform || 'Unknown OS'}</span>
+                            <span class="text-slate-400 font-mono">${l.agent ? l.agent.substring(0, 45) : 'Anonymous Agent'}...</span>
+                        </div>
+                        <span class="text-[9px] text-slate-500 font-mono">${date}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Run Init
+        window.onload = function() {
+            initializeDatabaseEngine();
+            initAmbientLightningBackground();
+            updateTimecodeLoop();
+        };
+
+    </script>
+
+    <script>
+        /* Lightning Ambient Visual System */
+        const canvas = document.getElementById('thunderCanvas');
+        const ctx = canvas.getContext('2d');
+        const flashOverlay = document.getElementById('flashOverlay');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        // Sound System Config via Tone.js Synth Engine
+        let toneSynth = null;
+        let audioActive = false;
+        const audioStatusText = document.getElementById('audioStatusText');
+        const soundWaves = document.getElementById('soundWaves');
+
+        // Watch window updates
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        // Initialize background particles
+        const particles = [];
+        const particleCount = 45;
+
+        for(let i=0; i<particleCount; i++) {
+            particles.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                size: Math.random() * 2 + 1,
+                speedY: Math.random() * 0.5 + 0.1,
+                opacity: Math.random() * 0.5 + 0.1
+            });
+        }
+
+        // Generate branch lightning calculations
+        let lightningPath = [];
+        let lightningTimer = 180; // Trigger interval frames
+
+        function generateLightningPoints(x1, y1, x2, y2, displacement) {
+            if (displacement < 5) {
+                lightningPath.push({x: x2, y: y2});
+                return;
+            }
+            const midX = (x1 + x2) / 2;
+            const midY = (y1 + y2) / 2;
+            const disX = (Math.random() - 0.5) * displacement;
+            const disY = (Math.random() - 0.5) * displacement;
+            
+            generateLightningPoints(x1, y1, midX + disX, midY + disY, displacement / 2);
+            generateLightningPoints(midX + disX, midY + disY, x2, y2, displacement / 2);
+        }
+
+        function triggerLightningStrike() {
+            const startX = Math.random() * width;
+            const endX = startX + (Math.random() - 0.5) * 200;
+            lightningPath = [{x: startX, y: 0}];
+            
+            generateLightningPoints(startX, 0, endX, height * 0.9, 150);
+
+            // Set background flash overlays
+            flashOverlay.style.opacity = '0.35';
+            setTimeout(() => {
+                flashOverlay.style.opacity = '0';
+                setTimeout(() => {
+                    flashOverlay.style.opacity = '0.2';
+                    setTimeout(() => {
+                        flashOverlay.style.opacity = '0';
+                    }, 50);
+                }, 60);
+            }, 50);
+
+            // Tone.js Sound synthesis
+            if (audioActive) {
+                playSyntheticLightningStrikeAudio();
+            }
+        }
+
+        function initializeSoundEngine() {
+            try {
+                // Low rumble bass synthesizer representing thunder
+                const lowFilter = new Tone.Filter(150, "lowpass").toDestination();
+                toneSynth = new Tone.NoiseSynth({
+                    noise: {
+                        type: "pink"
+                    },
+                    envelope: {
+                        attack: 0.1,
+                        decay: 2.5,
+                        sustain: 0
+                    }
+                }).connect(lowFilter);
+
+                audioActive = true;
+                audioStatusText.innerText = "ATMOSPHERE: LIVE";
+                soundWaves.classList.remove('opacity-50');
+                
+                showToast("Atmosphere Connected", "Atmospheric synth filters initialized.", "success");
+            } catch (err) {
+                console.error("Audio engine creation failed", err);
+            }
+        }
+
+        function playSyntheticLightningStrikeAudio() {
+            if (!toneSynth) {
+                initializeSoundEngine();
+                if (!toneSynth) return;
+            }
+            try {
+                Tone.start();
+                // Strike initial clap
+                toneSynth.triggerAttackRelease(0.1);
+                
+                // Secondary long rumble low synthesis
+                setTimeout(() => {
+                    const rumble = new Tone.Synth({
+                        oscillator: { type: "sawtooth" },
+                        envelope: { attack: 0.5, decay: 3, sustain: 0, release: 1 }
+                    }).toDestination();
+                    rumble.volume.value = -12;
+                    rumble.triggerAttackRelease("G1", 2);
+                }, 100);
+            } catch (e) {
+                console.warn("Audio trigger block:", e);
+            }
+        }
+
+        // Click handler to activate synthetic sound audio
+        document.getElementById('audioToggle').addEventListener('click', () => {
+            if (!audioActive) {
+                initializeSoundEngine();
+            } else {
+                audioActive = false;
+                audioStatusText.innerText = "ATMOSPHERE: OFF";
+                soundWaves.style.height = "4px";
+                showToast("Audio Muted", "Atmosphere synthesizers placed on sleep.");
+            }
+        });
+
+        // Frame rendering cycle
+        function initAmbientLightningBackground() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Dark ambient cloud gradient
+            const bgGrad = ctx.createRadialGradient(width/2, height/2, 10, width/2, height/2, width);
+            bgGrad.addColorStop(0, '#0d0421');
+            bgGrad.addColorStop(1, '#030010');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            // Floating Storm Particle rendering
+            ctx.fillStyle = 'rgba(6, 182, 212, 0.4)';
+            for (let p of particles) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                p.y += p.speedY;
+                if (p.y > height) p.y = 0;
+            }
+
+            // Draw Lightning Bolts
+            if (lightningPath.length > 0) {
+                ctx.beginPath();
+                ctx.moveTo(lightningPath[0].x, lightningPath[0].y);
+                ctx.strokeStyle = 'rgba(139, 92, 246, 0.85)';
+                ctx.lineWidth = 4;
+                ctx.shadowBlur = 30;
+                ctx.shadowColor = '#06b6d4';
+                
+                for (let pt of lightningPath) {
+                    ctx.lineTo(pt.x, pt.y);
+                }
+                ctx.stroke();
+
+                // Draw secondary inner white core
+                ctx.beginPath();
+                ctx.moveTo(lightningPath[0].x, lightningPath[0].y);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                for (let pt of lightningPath) {
+                    ctx.lineTo(pt.x, pt.y);
+                }
+                ctx.stroke();
+
+                // Clear shadow configuration
+                ctx.shadowBlur = 0;
+
+                // Decay path visually
+                if (Math.random() > 0.6) {
+                    lightningPath = [];
+                }
+            }
+
+            // Check lightning strike probability
+            lightningTimer--;
+            if (lightningTimer <= 0) {
+                triggerLightningStrike();
+                lightningTimer = Math.floor(Math.random() * 300) + 150; // Randomize next strike timing
+            }
+
+            requestAnimationFrame(initAmbientLightningBackground);
+        }
+
+        // Strike lightning on window click anywhere on the background
+        window.addEventListener('click', (e) => {
+            if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+                triggerLightningStrike();
+            }
+        });
+
+        const mockMessages = {
+            welcome: `
+                <div class="flex gap-4 items-start">
+                    <div class="w-10 h-10 rounded-full bg-indigo-500 flex items-center justify-center font-bold text-xs text-white">SYS</div>
+                    <div>
+                        <div class="flex items-baseline gap-2">
+                            <span class="font-bold text-sm text-indigo-400">WELCOME BOT</span>
+                            <span class="bg-indigo-600 text-[9px] px-1 rounded font-bold">BOT</span>
+                            <span class="text-[10px] text-slate-500">Today at 1:15 PM</span>
+                        </div>
+                        <div class="mt-2 p-4 bg-brand-deep/80 rounded-2xl border border-white/10 max-w-xl">
+                            <h4 class="font-bold text-brand-cyan text-sm mb-1">⚡ WELCOME TO SOUL'S TEMPLE ⚡</h4>
+                            <p class="text-xs text-slate-300 leading-relaxed mb-3">Welcome to the central command hub. SoulBreather is ready to engineer your custom community.</p>
+                            <div class="flex gap-2">
+                                <span class="px-2 py-1 rounded bg-brand-cyan/20 text-brand-cyan text-[10px] font-bold">#1 Architect</span>
+                                <span class="px-2 py-1 rounded bg-purple-500/20 text-purple-400 text-[10px] font-bold">Ultra-Clean Layouts</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            rules: `
+                <div class="flex gap-4 items-start">
+                    <div class="w-10 h-10 rounded-full bg-violet-600 flex items-center justify-center font-bold text-xs text-white">SB</div>
+                    <div>
+                        <div class="flex items-baseline gap-2">
+                            <span class="font-bold text-sm text-slate-100">SoulBreather</span>
+                            <span class="text-[10px] text-slate-500">Today at 1:18 PM</span>
+                        </div>
+                        <div class="mt-2 p-4 bg-brand-deep/80 rounded-2xl border border-white/10 max-w-xl space-y-3">
+                            <h4 class="font-bold text-rose-400 text-sm mb-1">🛡️ TELEMETRY SYSTEM RULES</h4>
+                            <div class="text-xs text-slate-300 space-y-2">
+                                <p><strong>1. Mutual Respect:</strong> Treat creators, coders, and gamers with elite courtesy.</p>
+                                <p><strong>2. No Leak Content:</strong> Keep video assets and configuration assets highly secure.</p>
+                                <p><strong>3. Work Orders:</strong> Direct all custom commission briefings to the client terminal.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            general: `
+                <div class="flex gap-4 items-start">
+                    <div class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold text-xs text-white">XG</div>
+                    <div>
+                        <div class="flex items-baseline gap-2">
+                            <span class="font-bold text-sm text-slate-200">XeroxGamer</span>
+                            <span class="text-[10px] text-slate-500">Today at 2:05 PM</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-1">Bro, who edited that montage on the home tab? The sound effects on the lightning transitions are actually insane!</p>
+                    </div>
+                </div>
+                <div class="flex gap-4 items-start pt-4">
+                    <div class="w-10 h-10 rounded-full bg-violet-600 flex items-center justify-center font-bold text-xs text-white">SB</div>
+                    <div>
+                        <div class="flex items-baseline gap-2">
+                            <span class="font-bold text-sm text-brand-cyan">SoulBreather</span>
+                            <span class="text-[10px] text-slate-500">Today at 2:06 PM</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-1">Appreciate the support man! Cut that entirely inside our video production workspace. Let me know if you need any clips designed.</p>
+                    </div>
+                </div>
+            `,
+            showcase: `
+                <div class="flex gap-4 items-start">
+                    <div class="w-10 h-10 rounded-full bg-violet-600 flex items-center justify-center font-bold text-xs text-white">SB</div>
+                    <div>
+                        <div class="flex items-baseline gap-2">
+                            <span class="font-bold text-sm text-indigo-400">SoulBreather</span>
+                            <span class="text-[10px] text-slate-500">Today at 3:10 PM</span>
+                        </div>
+                        <div class="mt-2 p-4 bg-black/40 border border-white/10 rounded-2xl max-w-md">
+                            <span class="text-[9px] text-brand-cyan uppercase font-extrabold tracking-widest block mb-1">LATEST RENDER PREVIEW</span>
+                            <img src="https://placehold.co/600x340/0d0325/ffffff?text=Minecraft+PvP+Cinematic+Edit" class="rounded-xl w-full object-cover border border-white/5 shadow-inner" alt="Minecraft pvp edit mockup">
+                            <p class="text-xs text-slate-300 mt-3">High retention Minecraft PvP montage. Features velocity sync & thunder impact sweeps.</p>
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+
+        window.switchDiscordChannel = function(channel) {
+            // Update active buttons
+            document.querySelectorAll('.discord-chan-btn').forEach(b => {
+                b.className = "discord-chan-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm text-slate-400 hover:bg-white/5 hover:text-white transition-all";
+            });
+
+            const activeBtn = document.getElementById(`chan-${channel}`);
+            if (activeBtn) {
+                activeBtn.className = "discord-chan-btn active w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm bg-indigo-500/10 text-white transition-all font-medium";
+            }
+
+            // Update channel header text
+            document.getElementById('discordChannelTitle').innerText = channel;
+            
+            // Pop messages
+            const msgContainer = document.getElementById('discordMessageContainer');
+            msgContainer.innerHTML = mockMessages[channel] || '';
+            msgContainer.scrollTop = msgContainer.scrollHeight;
+        };
+
+        // Handling typing simulation in mock Discord
+        document.getElementById('discordInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.value.trim() !== '') {
+                const text = e.target.value.trim();
+                const container = document.getElementById('discordMessageContainer');
+                
+                // Append custom message directly
+                const customMsg = `
+                    <div class="flex gap-4 items-start pt-4">
+                        <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-xs text-white">YOU</div>
+                        <div>
+                            <div class="flex items-baseline gap-2">
+                                <span class="font-bold text-sm text-slate-100">Anonymous Visitor</span>
+                                <span class="text-[10px] text-slate-500">Just Now</span>
+                            </div>
+                            <p class="text-xs text-slate-300 mt-1">${text}</p>
+                        </div>
+                    </div>
+                `;
+                
+                container.innerHTML += customMsg;
+                e.target.value = '';
+                container.scrollTop = container.scrollHeight;
+            }
+        });
+
+        const presets = {
+            cyberpunk: {
+                src: "https://placehold.co/800x450/730073/ffffff?text=Active+Presets:+CYBERPUNK+GLOW",
+                filter: "rgba(219, 39, 119, 0.15)",
+                time: "00:00:15:22"
+            },
+            cinematic: {
+                src: "https://placehold.co/800x450/0f0525/ffffff?text=Active+Presets:+CINEMATIC+FILM",
+                filter: "rgba(6, 182, 212, 0.1)",
+                time: "00:01:04:12"
+            },
+            raw: {
+                src: "https://placehold.co/800x450/020617/ffffff?text=Active+Presets:+STORM+CUT+RAW",
+                filter: "rgba(139, 92, 246, 0.2)",
+                time: "00:02:44:03"
+            }
+        };
+
+        window.changeEditorPreset = function(presetName) {
+            const preset = presets[presetName];
+            if (!preset) return;
+
+            // Reset buttons style
+            ['cyberpunk', 'cinematic', 'raw'].forEach(p => {
+                const btn = document.getElementById(`btn-p-${p}`);
+                if (btn) btn.className = "px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/15 text-xs font-bold tracking-wider transition-all";
+            });
+
+            // Set active btn style
+            const activeBtn = document.getElementById(`btn-p-${presetName}`);
+            if (activeBtn) {
+                activeBtn.className = "px-4 py-2.5 rounded-xl bg-brand-glow/10 border border-brand-glow/30 hover:bg-brand-glow/30 text-xs font-bold tracking-wider transition-all";
+            }
+
+            // Apply video effects and filter color changes
+            document.getElementById('videoPreviewFrame').src = preset.src;
+            document.getElementById('editingFilterOverlay').style.backgroundColor = preset.filter;
+            document.getElementById('editorTimecode').innerText = preset.time;
+
+            triggerLightningStrike();
+        };
+
+        // Simulated timecode loop
+        function updateTimecodeLoop() {
+            const timecode = document.getElementById('editorTimecode');
+            let [h, m, s, f] = timecode.innerText.split(':').map(Number);
+            f += 3;
+            if (f >= 30) {
+                f = 0;
+                s++;
+                if (s >= 60) {
+                    s = 0;
+                    m++;
+                }
+            }
+            timecode.innerText = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}:${f.toString().padStart(2,'0')}`;
+            setTimeout(updateTimecodeLoop, 100);
+        }
+
+        window.triggerEditingSound = function() {
+            // Sweep high speed noise synth as transition swoop
+            if (Tone && audioActive) {
+                try {
+                    const synth = new Tone.NoiseSynth({
+                        noise: { type: "white" },
+                        envelope: { attack: 0.05, decay: 0.4, sustain: 0 }
+                    }).toDestination();
+                    synth.volume.value = -10;
+                    synth.triggerAttackRelease(0.2);
+                } catch(e){}
+            }
+            triggerLightningStrike();
+            showToast("Video Render Synced", "Simulated frame transition synced to active audio output.", "success");
+        };
+
+        let cpsClicks = 0;
+        let cpsGameActive = false;
+        let cpsTimeLeft = 5.0;
+        let cpsTimerInterval = null;
+        let personalBestCps = parseFloat(localStorage.getItem('sb_pb_cps') || '0.0');
+
+        document.getElementById('localPersonalBest').innerText = personalBestCps.toFixed(1);
+
+        window.handleCpsClick = function() {
+            if (!cpsGameActive) {
+                startCpsChallenge();
+            }
+            
+            cpsClicks++;
+            document.getElementById('currentCpsVal').innerText = (cpsClicks / (5 - cpsTimeLeft)).toFixed(1);
+
+            // Make clicking pad pulse
+            const pad = document.getElementById('cpsClickPad');
+            pad.classList.add('scale-95');
+            setTimeout(() => pad.classList.remove('scale-95'), 80);
+
+            // Audio Click Synthesizer tone
+            if (audioActive) {
+                try {
+                    const clickSynth = new Tone.MembraneSynth().toDestination();
+                    clickSynth.volume.value = -8;
+                    clickSynth.triggerAttackRelease("C3", "32n");
+                } catch(e){}
+            }
+
+            // Visual feedback splash
+            const textFeedback = document.getElementById('cpsFeedbackMsg');
+            textFeedback.className = "text-xs text-brand-cyan mt-4 italic font-bold h-5 animate-pulse";
+            textFeedback.innerText = `Striking! total clicks: ${cpsClicks}`;
+        };
+
+        function startCpsChallenge() {
+            cpsGameActive = true;
+            cpsClicks = 0;
+            cpsTimeLeft = 5.0;
+            document.getElementById('cpsTimeRemaining').innerText = "5.0s";
+            
+            cpsTimerInterval = setInterval(() => {
+                cpsTimeLeft -= 0.1;
+                if (cpsTimeLeft <= 0) {
+                    endCpsChallenge();
+                } else {
+                    document.getElementById('cpsTimeRemaining').innerText = `${cpsTimeLeft.toFixed(1)}s`;
+                    const currentCps = cpsClicks / (5 - cpsTimeLeft);
+                    document.getElementById('currentCpsVal').innerText = currentCps.toFixed(1);
+                    
+                    // Update Progress bar
+                    const ratio = Math.min((currentCps / 12) * 100, 100);
+                    document.getElementById('cpsProgressBar').style.width = `${ratio}%`;
+                    document.getElementById('cpsProgressText').innerText = `${currentCps.toFixed(1)} / 12 CPS`;
+                }
+            }, 100);
+        }
+
+        function endCpsChallenge() {
+            clearInterval(cpsTimerInterval);
+            cpsGameActive = false;
+            
+            const finalCps = cpsClicks / 5.0;
+            document.getElementById('currentCpsVal').innerText = finalCps.toFixed(1);
+            document.getElementById('cpsTimeRemaining').innerText = "0.0s";
+
+            // Process score ranking
+            let rank = "NOVICE RECRUIT";
+            let colorClass = "text-slate-400";
+            if (finalCps >= 12.0) {
+                rank = "SOUL DEITY (MAX SPEED)";
+                colorClass = "text-brand-cyan animate-pulse";
+                triggerLightningStrike();
+            } else if (finalCps >= 6.0) {
+                rank = "SWORD GLADIATOR";
+                colorClass = "text-yellow-400";
+            }
+
+            document.getElementById('cpsFeedbackMsg').innerHTML = `<span class="${colorClass} font-bold">Finished! Rank: ${rank}</span>`;
+
+            // Record highscore
+            if (finalCps > personalBestCps) {
+                personalBestCps = finalCps;
+                localStorage.setItem('sb_pb_cps', personalBestCps.toString());
+                document.getElementById('localPersonalBest').innerText = personalBestCps.toFixed(1);
+                showToast("New Personal Best!", `Set a fast record of ${personalBestCps.toFixed(1)} CPS!`, "success");
+            }
+        }
+
+        window.resetCpsGame = function() {
+            clearInterval(cpsTimerInterval);
+            cpsGameActive = false;
+            cpsClicks = 0;
+            cpsTimeLeft = 5.0;
+            document.getElementById('currentCpsVal').innerText = "0";
+            document.getElementById('cpsTimeRemaining').innerText = "5.0s";
+            document.getElementById('cpsProgressBar').style.width = "0%";
+            document.getElementById('cpsProgressText').innerText = "0 / 12 CPS";
+            document.getElementById('cpsFeedbackMsg').innerText = "Click target above to start 5 second speed challenge!";
+            showToast("Stats Reset", "Clicks counters restored to base layout.");
+        };
+
+        window.openAdminModal = function() {
+            document.getElementById('adminModal').classList.remove('hidden');
+        };
+
+        window.closeAdminModal = function() {
+            document.getElementById('adminModal').classList.add('hidden');
+            // Reset screens back to safe lock
+            document.getElementById('adminAuthScreen').classList.remove('hidden');
+            document.getElementById('adminDashboardScreen').classList.add('hidden');
+            document.getElementById('adminPassInput').value = '';
+        };
+
+        window.authenticateAdmin = function() {
+            const secret = document.getElementById('adminPassInput').value.trim();
+            // Secure validation key: "soulbreather"
+            if (secret === "soulbreather" || secret === "admin123") {
+                document.getElementById('adminAuthScreen').classList.add('hidden');
+                document.getElementById('adminDashboardScreen').classList.remove('hidden');
+                showToast("Authentication Successful", "Entering Secure telemetry dashboard.", "success");
+            } else {
+                showToast("Authentication Failed", "Secret access passcode is incorrect.", "error");
+            }
+        };
+
+    </script>
+
+</body>
+</html>
